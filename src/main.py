@@ -722,6 +722,8 @@ def auton_funct():
 
 
 def drive_task():
+    twiddler_button_released = True
+    twiddler_running = False
     global color_value
     global reverse
     grabber_dont_spin = False
@@ -793,7 +795,7 @@ def drive_task():
 
         
 
-        twiddler_mech_control = (controller_1.buttonX.pressing()- controller_1.buttonB.pressing())*90
+        twiddler_mech_control = (controller_1.buttonX.pressing()- controller_1.buttonY.pressing())*90
         grabber_motor_control = (controller_1.buttonR1.pressing() - controller_1.buttonR2.pressing()) * -90
         lift_motor_control = (controller_1.buttonL1.pressing()- controller_1.buttonL2.pressing()) * -50
         
@@ -858,19 +860,30 @@ def drive_task():
         if controller_1.buttonA.pressing():
             color_value = twiddler_color_sensor.hue()
 
-        if controller_1.buttonB.pressing():
-            while not twiddler_color_sensor.hue() > color_value + 1 or twiddler_color_sensor.hue() < color_value - 1:
-                twiddler_mech.spin(FORWARD, -100, PERCENT)
-                wait (168,MSEC)
-                twiddler_mech.stop()
-                wait(500,MSEC)
-                twiddler_mech.stop()
-                #wait (1000,MSEC)
 
+        if twiddler_running == True and (not twiddler_color_sensor.hue() > color_value + 6 or twiddler_color_sensor.hue() < color_value - 6):
+            twiddler_mech.spin(FORWARD, -100, PERCENT)
+            wait (168,MSEC)
+            twiddler_mech.stop()
+            wait(500,MSEC)
+            twiddler_mech.stop()
+
+
+        
+        if controller_1.buttonB.pressing() and twiddler_button_released == True:
+            if twiddler_running == False:
+                twiddler_running = True
+            else:
+                twiddler_running = False
+            twiddler_button_released = False
+        if not controller_1.buttonB.pressing():
+            twiddler_button_released = True
+
+        
 
         sleep(10,MSEC)
 
-        print (twiddler_color_sensor.hue())
+        print (twiddler_running)
 
 def user_control():
     brain.screen.clear_screen()
