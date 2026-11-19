@@ -1,4 +1,3 @@
-# ---------------------------------------------------------------------------- #
 #                                                                              #
 # 	Module:       solved.py                                                     #
 # 	Author:       magicgear                                                    #
@@ -41,20 +40,20 @@ right_tube_spin = 0
 #smallest_distance_angle = 0
 
 
-grabber_distance_sensor = Distance(Ports.PORT14)
 
 
 
 # Configure the optical sensor on a specific port (change port number as needed)
 bumper = Bumper(brain.three_wire_port.a)
 potentiometer = Potentiometer(brain.three_wire_port.b) 
-distance_sensor = Distance(Ports.PORT19)
+distance_sensor = Distance(Ports.PORT3)
 distance_sensor_back = Distance(Ports.PORT4)
 inertial_sensor = Inertial(Ports.PORT13)
 controller_1 = Controller(ControllerType.PRIMARY)    # MOVEMENT CONTROLLER
 controller_2 = Controller(ControllerType.PARTNER)    # INTAKE CONTROLLER
 bumper_was_pressing = 0
 twiddler_color_sensor = Optical(Ports.PORT16)
+grabber_distance_sensor = Distance(Ports.PORT5)
 
 grabber_pneumatic = DigitalOut(brain.three_wire_port.c)
 flipper_pneumatic = DigitalOut(brain.three_wire_port.d)
@@ -116,7 +115,20 @@ lift_motors.set_stopping(BrakeType.HOLD)
 LEFT = 1
 RIGHT = 0
 
-
+def twiddle():
+    color_value = 15
+    while not twiddler_color_sensor.hue() > color_value + 1 or twiddler_color_sensor.hue() < color_value - 1:
+                    twiddler_mech.spin(FORWARD, -100, PERCENT)
+                    wait (168,MSEC)
+                    twiddler_mech.stop()
+                    wait(500,MSEC)
+                    twiddler_mech.stop()
+                    #wait (1000,MSEC)
+    
+    
+    sleep(10,MSEC)
+    
+    print (twiddler_color_sensor.hue())
 
 def P_turn(target_heading, max_speed):
     #max_speed = 100
@@ -191,8 +203,44 @@ def ramp_up(input_percent):
         return input_percent * 0.75
     else:
         return input_percent
+
+def drive_grab():
+    while not (grabber_distance_sensor.object_distance(MM) < 70):
+        drivetrain.drive(FORWARD, 50, PERCENT)
+    grabber_motor.spin_for(REVERSE, 1,SECONDS,100,PERCENT)
+    
+    
+def new_auton_funct():
+    #reseting the inertial sensor and lift motors to make sure they are at 0 degrees
+    inertial_sensor.reset_rotation()
+    print("are we good?")
+
+    
+    inertial_sensor.set_heading(0, DEGREES)
+    print("in aouton funct")
+    print(distance_sensor.object_distance(MM))
+    lift_motors.reset_position()
+    grabber_motor.spin_for(REVERSE, 1,SECONDS,50,PERCENT)
+    
+    lift_motors.spin_to_position(500,DEGREES,50,PERCENT)
+    #twiddle()
+    one_wheel_turn_to_distance(1000,"left",FORWARD,20, "FRONT")
+    
+    move_until_distance(100,"forward",20,"FRONT")
+    
+    one_wheel_turn_to_heading(350,"left",REVERSE,50)
+    lift_motors.spin_to_position(100,DEGREES,50,PERCENT)
+    grabber_motor.spin_for(FORWARD, 1,SECONDS,100,PERCENT)
+    one_wheel_turn_to_distance(500,"left",REVERSE,50, "GRABBER")
+    drive_grab()
+    lift_motors.spin_to_position(500,DEGREES,50,PERCENT)
+
+
+
     
 
+
+    
 
 
 
@@ -240,7 +288,7 @@ def find_objects_in_data(data_set):
        # print(target_item)
         
 
-    print(final_object_angle)    
+    
     return (final_object_angle)
 
 def fix_angle_left(range,difference):
@@ -307,7 +355,7 @@ def search_for_objects(range_degrees,sensor="BACK"):
 
         if direction == LEFT:
             difference = inertial_sensor.heading()
-            print(inertial_sensor.heading())
+            
             while range_degrees < fix_angle_left(inertial_sensor.heading(), difference):
                 print("im in while loop" + "  " +str(fix_angle_left(inertial_sensor.heading(), difference)) + "  " + str(distance_sensor.object_distance(MM))+ str(range_degrees)) 
                 distance_data.append((inertial_sensor.heading(), distance_sensor.object_distance(MM)))
@@ -380,7 +428,7 @@ def search_for_objects(range_degrees,sensor="BACK"):
             smallest_distance_value = i[1]
             smallest_distance_angle = i[0]
 
-    print(smallest_distance_angle)
+    
     if smallest_distance_value == 100000:
         smallest_distance_value = -1
     return (smallest_distance_angle, smallest_distance_value)
@@ -494,6 +542,31 @@ def one_wheel_turn_to_heading(target_heading, side, direction,speed):
     right_motors.stop()
     return()
 
+def one_wheel_turn_to_distance(target_distance, side, direction,speed, sensor):
+
+
+    if side == 'left':
+
+        if sensor == "FRONT":
+            while distance_sensor.object_distance(MM) > target_distance:
+                left_motors.spin(direction, speed, PERCENT)
+                print(distance_sensor.object_distance(MM))
+        if sensor == "GRABBER":
+                    while grabber_distance_sensor.object_distance(MM) > target_distance:
+                        left_motors.spin(direction, speed, PERCENT)
+                        
+
+            
+    if side == 'right':
+        if sensor == "FRONT":
+            while (distance_sensor.object_distance(MM) > target_distance):
+                right_motors.spin(direction, 25, PERCENT)
+        if sensor == "GRABBER":
+            while (grabber_distance_sensor.object_distance(MM) > target_distance):
+                right_motors.spin(direction, 25, PERCENT)
+    left_motors.stop()
+    right_motors.stop()
+    return()
 
     
 def turn_until_distance(distance,direction,speed, sensor_location):
@@ -526,7 +599,7 @@ def move_until_distance(distance,direction,speed, sensor_location):
         if direction == 'forward':
         
             while sensed_once < 1:
-                left_motors.spin(FORWARD,speed,PERCENT)
+                left_motors.spin(REVERSE,speed,PERCENT)
                 right_motors.spin(FORWARD,speed,PERCENT)
                 if distance_sensor.object_distance() < distance:
                     sensed_once += 1
@@ -535,7 +608,7 @@ def move_until_distance(distance,direction,speed, sensor_location):
         elif direction == 'reverse':
             while distance_sensor.object_distance(MM)< distance:
 
-                left_motors.spin(REVERSE,speed,PERCENT)
+                left_motors.spin(FORWARD,speed,PERCENT)
                 right_motors.spin(REVERSE, speed,PERCENT)
 
     elif sensor_location == "BACK":
@@ -734,7 +807,7 @@ def drive_task():
     #brightness = optical_sensor.brightness()
     #hue = optical_sensor.hue()
     brain.screen.clear_screen()
-    brain.screen.print(potentiometer.value())
+
     global left_tube_spin
     global right_tube_spin
     modslow = 1
@@ -744,7 +817,7 @@ def drive_task():
         global distance
         #brain.screen.print(optical_sensor.hue())
         
-        brain.screen.print(distance)
+        
         distance = distance_sensor.object_distance(MM)
        
         if controllerMode == 0:
@@ -830,7 +903,7 @@ def drive_task():
         #    modslow = 1
 
         if controller_1.buttonLeft.pressing() and controller_1.buttonRight.pressing():
-            auton_funct()
+            new_auton_funct()
 
         if controller_1.buttonA.pressing():
             lift_motors.spin_to_position(-162,DEGREES,50,PERCENT)
@@ -871,6 +944,8 @@ def drive_task():
         sleep(10,MSEC)
 
         print (twiddler_color_sensor.hue())
+
+
 
 def user_control():
     brain.screen.clear_screen()
@@ -917,5 +992,8 @@ def temp_detect():
             brain.screen.set_fill_color(Color(139, 0, 0))
             brain.screen.draw_rectangle(0, 0, 480, 240)
 
-Thread(temp_detect)
-comp = Competition(drive_task,auton_funct)
+#Thread(temp_detect)
+
+#comp = Competition(drive_task, new_auton_funct)
+new_auton_funct()
+
