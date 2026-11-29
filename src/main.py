@@ -515,6 +515,39 @@ def turn_until_distance(distance,direction,speed, sensor_location):
                     left_motors.spin(REVERSE,speed,PERCENT)
                     right_motors.spin(FORWARD,speed,PERCENT)
 
+
+
+
+def one_wheel_turn_until_distance(distance,direction,speed, sensor_location,side):
+    print ("in turn until distance")
+    if sensor_location == "FRONT":
+        while distance_sensor.object_distance(MM) > distance:
+            if direction == 'left':
+                    if side == 'left':
+                        left_motors.spin(REVERSE,speed,PERCENT)
+                    else:
+                        right_motors.spin(FORWARD,speed,PERCENT)
+            elif direction == 'right':
+                    if side == 'left':
+                        left_motors.spin(FORWARD,speed,PERCENT)
+                    else:
+                        right_motors.spin(REVERSE,speed,PERCENT)
+    else:
+         while distance_sensor_back.object_distance(MM) > distance:
+            if direction == 'left':
+                    if side == 'left':
+                        left_motors.spin(FORWARD,speed,PERCENT)
+                    else:
+                        right_motors.spin(REVERSE,speed,PERCENT)
+            elif direction == 'right':
+                    if side == 'left':
+                        left_motors.spin(REVERSE,speed,PERCENT)
+                    else:
+                        right_motors.spin(FORWARD,speed,PERCENT)
+    left_motors.stop()
+    right_motors.stop()
+
+
 #lucas is the best 
     left_motors.stop()
     right_motors.stop()
@@ -664,6 +697,44 @@ def pickupsecondpin():
 
 
 
+def new_auton_funct():
+
+    #reseting the inertial sensor and lift motors to make sure they are at 0 degrees
+    inertial_sensor.reset_rotation()
+    inertial_sensor.set_heading(0, DEGREES)
+    print("in aouton funct")
+    lift_motors.reset_position()
+
+    #lift_motors.spin_to_position(0,DEGREES,50,PERCENT)
+    grabber_motor.reset_position()
+    #grabber_motor.spin_to_position(0,DEGREES,50,PERCENT)
+
+    
+    # #grab the pin
+    grabber_motor.spin_for(FORWARD, 1,SECONDS,-50,PERCENT)
+    lift_motors.spin_to_position(-200,DEGREES,50,PERCENT)
+
+
+    #align with goal and drive closer to it
+    one_wheel_turn_until_distance(500,"left",10,"FRONT",'left')
+        
+    move_until_distance(120,"forward",20,"FRONT")
+
+    #turn to align
+    P_turn(283,20)
+
+    #drive into goal
+    drivetrain.drive_for(FORWARD, 7, INCHES, 20, PERCENT)
+
+    #lower tower arm
+    lift_motors.spin_to_position(-80,DEGREES,50,PERCENT)
+
+    #drop pin
+    grabber_motor.spin_to_position(0,DEGREES,50,PERCENT)
+
+    #back up and turn to face the wall
+    drivetrain.drive_for(REVERSE,9,INCHES,20,PERCENT)
+    pickupsecondpin()
 
 
 def auton_funct():
@@ -698,8 +769,8 @@ def auton_funct():
 
 
     #align with goal and drive closer to it
-    P_turn(286,20)
-
+    #P_turn(286,20)
+    
     turn_until_distance(500,"left",10,"FRONT")
 
     move_until_distance(120,"forward",20,"FRONT")
@@ -751,18 +822,18 @@ def drive_task():
        
         if controllerMode == 0:
      
-            if controller_1.buttonUp.pressing(): #or controller_2.buttonUp.pressing():
-                left_motor_a.set_velocity(30, PERCENT)
-                left_motor_b.set_velocity(30, PERCENT)
-                right_motor_a.set_velocity(30, PERCENT)
-                right_motor_b.set_velocity(30, PERCENT)
-                left_motor_a.spin(FORWARD)
-                right_motor_a.spin(FORWARD)
-                left_motor_b.spin(FORWARD)
-                right_motor_b.spin(FORWARD)
+            #if controller_1.buttonUp.pressing(): #or controller_2.buttonUp.pressing():
+            #    left_motor_a.set_velocity(30, PERCENT)
+            #    left_motor_b.set_velocity(30, PERCENT)
+            #    right_motor_a.set_velocity(30, PERCENT)
+            #    right_motor_b.set_velocity(30, PERCENT)
+            #    left_motor_a.spin(FORWARD)
+            #    right_motor_a.spin(FORWARD)
+            #    left_motor_b.spin(FORWARD)
+            #    right_motor_b.spin(FORWARD)
 
-                brain.screen.print("Button Up Pressed")
-            else:   
+            #    brain.screen.print("Button Up Pressed")
+            #else:   
                 # Joystick tank control (Controller 1)
                 drive_left = controller_1.axis3.position() * modslow * reverse
                 drive_right = controller_1.axis2.position() * modslow * -1 * reverse      
@@ -797,23 +868,23 @@ def drive_task():
 
         twiddler_mech_control = (controller_1.buttonX.pressing()- controller_1.buttonY.pressing())*90
         grabber_motor_control = (controller_1.buttonR1.pressing() - controller_1.buttonR2.pressing()) * -90
-        lift_motor_control = (controller_1.buttonL1.pressing()- controller_1.buttonL2.pressing()) * -50
+        lift_motor_control = (controller_1.buttonL1.pressing()- controller_1.buttonL2.pressing()) * 50
         
         if grabber_motor.position() > 0 and grabber_motor_control > 0:
             grabber_motor_control = 0
             #grabber_motor.set_position(0,DEGREES)
 
-        if lift_motors.position() > -25 and lift_motor_control > 0:
+        if lift_motors.position() < 25 and lift_motor_control < 0:
             lift_motor_control = 0
-        if lift_motors.position() < -1400 and lift_motor_control < 0:
+        if lift_motors.position() > 1400 and lift_motor_control > 0:
             lift_motor_control = 0
 
         lift_motors.spin(FORWARD, lift_motor_control, PERCENT)
         twiddler_mech.spin(FORWARD, twiddler_mech_control, PERCENT)
         grabber_motor.spin(FORWARD, grabber_motor_control, PERCENT)
 
-        if controller_1.buttonDown.pressing():
-            lift_motors.spin_to_position(5,DEGREES,50,PERCENT) # going to 190 makes top pin seperate from the casing
+        #if controller_1.buttonDown.pressing():
+        #    lift_motors.spin_to_position(5,DEGREES,50,PERCENT) # going to 190 makes top pin seperate from the casing
 
         if bumper.pressing():
             global bumper_was_pressing
@@ -834,8 +905,8 @@ def drive_task():
         if controller_1.buttonLeft.pressing() and controller_1.buttonRight.pressing():
             auton_funct()
 
-        if controller_1.buttonA.pressing():
-            lift_motors.spin_to_position(-162,DEGREES,50,PERCENT)
+        #if controller_1.buttonA.pressing():
+        #    lift_motors.spin_to_position(-162,DEGREES,50,PERCENT)
              # going to 190 makes top pin seperate from the casing
         if drive_left > drive_right:
             fastest = drive_left
@@ -861,13 +932,18 @@ def drive_task():
             color_value = twiddler_color_sensor.hue()
 
 
-        if twiddler_running == True and (not twiddler_color_sensor.hue() > color_value + 6 or twiddler_color_sensor.hue() < color_value - 6):
+        if twiddler_running == True and (not twiddler_color_sensor.hue() < color_value + 6 and twiddler_color_sensor.hue() > color_value - 6):
             twiddler_mech.spin(FORWARD, -100, PERCENT)
-            wait (168,MSEC)
+            wait (150,MSEC)
             twiddler_mech.stop()
             wait(500,MSEC)
             twiddler_mech.stop()
-
+    
+        #twiddler_mech.spin(FORWARD, -100, PERCENT)
+        #wait (150,MSEC)
+        #twiddler_mech.stop()
+        #wait(500,MSEC)
+        #twiddler_mech.stop()
 
         
         if controller_1.buttonB.pressing() and twiddler_button_released == True:
@@ -883,7 +959,7 @@ def drive_task():
 
         sleep(10,MSEC)
 
-        print (twiddler_running)
+        print (color_value, twiddler_color_sensor.hue(), twiddler_running)
 
 def user_control():
     brain.screen.clear_screen()
