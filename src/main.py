@@ -127,7 +127,7 @@ def twiddle(color_value):
     while not (twiddler_color_sensor.hue() > color_value - 3 and twiddler_color_sensor.hue() < color_value + 3):
         print("in spin loop")
         twiddler_mech.spin(FORWARD, 100, PERCENT)
-        wait (125,MSEC)
+        wait (130,MSEC)
         twiddler_mech.stop()
         wait(250,MSEC)
         twiddler_mech.stop()
@@ -793,68 +793,83 @@ def pickupsecondpin():
 def new_auton_funct():
 
     #reseting the inertial sensor and lift motors to make sure they are at 0 degrees
-    #inertial_sensor.reset_rotation()
-    #inertial_sensor.set_heading(0, DEGREES)
+    inertial_sensor.reset_rotation()
+    inertial_sensor.set_heading(0, DEGREES)
     print("in aouton funct")
     lift_motors.reset_position()
-    #lift_motors.spin_to_position(0,DEGREES,50,PERCENT)
     grabber_motor.reset_position()
-    #grabber_motor.spin_to_position(0,DEGREES,50,PERCENT)
 
-    
-    # #grab the pin
+    #pickup pin
     grabber_motor.spin_for(FORWARD, 0.6,SECONDS,-50,PERCENT)
-    lift_motors.spin_to_position(500,DEGREES,50,PERCENT)
+    lift_motors.spin_to_position(700,DEGREES,50,PERCENT)
+
+    #twiddle roller
     twiddle(13)
 
-    P_turn(357,20)
-
-    right_motors.set_stopping(BrakeType.HOLD)
     #align with goal and drive closer to it
+    P_turn(357,20)
+    right_motors.set_stopping(BrakeType.HOLD)
     one_wheel_turn_until_distance(600,"left",10,"FRONT",'left')
     right_motors.set_stopping(BrakeType.BRAKE)
-    #print(relative_distance_angle(-3))
     P_turn(relative_distance_angle(-6),20)
     move_until_distance(120,"forward",20,"FRONT")
+
+    #realign and drive over goal
     a = distance_sensor.object_distance(MM)
-    P_turn(relative_distance_angle(20),30)
-    drivetrain.drive_for(FORWARD,a+40,MM,20,PERCENT)
-    lift_motors.spin_to_position(50,DEGREES,50,PERCENT)
+    P_turn(relative_distance_angle(18.5),30)
+    drivetrain.drive_for(FORWARD,a+50,MM,20,PERCENT)
+
+    #drop pin
+    lift_motors.spin_to_position(100,DEGREES,50,PERCENT)
     grabber_motor.spin_for(REVERSE, 0.5,SECONDS,-50,PERCENT)
+
+    #reverse and turn to face next pin
     move_until_distance(150,'reverse',20,"GRABBER")
     P_turn(relative_distance_angle(-20),30)
-    turn_until_distance(650,'right',3,"GRABBER")
-    #P_turn(relative_distance_angle(2),20)
+    turn_until_distance(650,'right',2,"GRABBER")
+
+    #drive forward and grab pin
     drive_grab()
-    #move_until_distance(300,"forward",20,"GRABBER")
     grabber_motor.spin_for(FORWARD, 1,SECONDS,-50,PERCENT)
     lift_motors.spin_to_position(800,DEGREES,50,PERCENT)
     drivetrain.drive_for(FORWARD,100,MM,20,PERCENT)
+
+    #turn towards goal and drive into it
     turn_until_distance(250,'right',10,"FRONT")
     a = distance_sensor.object_distance(MM)
-    P_turn(relative_distance_angle(25),30)
-    drivetrain.drive_for(FORWARD,a+40,MM,20,PERCENT)
+    P_turn(relative_distance_angle(27),30)
+    drivetrain.drive_for(FORWARD,a+70,MM,20,PERCENT)
+
+    #drop and score pin
+    lift_motors.spin_to_position(150,DEGREES,50,PERCENT)
+    grabber_motor.spin_for(REVERSE, 0.5,SECONDS,-50,PERCENT)
+
+    #reverse and turn to face next pin
+    move_until_distance(150,'reverse',20,"GRABBER")
+    P_turn(relative_distance_angle(-20),30)
+    turn_until_distance(650,'right',2,"GRABBER")
+
+    #drive forward and grab pin
+    drive_grab()
+    grabber_motor.spin_for(FORWARD, 1,SECONDS,-50,PERCENT)
+    lift_motors.spin_to_position(1300,DEGREES,50,PERCENT)
+    drivetrain.drive_for(FORWARD,100,MM,20,PERCENT)
+
+    #turn towards goal and drive into it
+    P_turn(120,20)
+    turn_until_distance(150,'right',10,"FRONT")
+    a = distance_sensor.object_distance(MM)
+    P_turn(relative_distance_angle(27),30)
+    drivetrain.drive_for(FORWARD,a+70,MM,20,PERCENT)
+
+    #drop and score pin
     lift_motors.spin_to_position(150,DEGREES,50,PERCENT)
     grabber_motor.spin_for(REVERSE, 0.5,SECONDS,-50,PERCENT)
     
-    #lift_motors.spin_to_position(500,DEGREES,50,PERCENT)
 
 
-    #turn to 
-    #P_turn(283,20)
+    
 
-    #drive into goal
-    #drivetrain.drive_for(FORWARD, 7, INCHES, 20, PERCENT)
-
-    #lower tower arm
-    #lift_motors.spin_to_position(-80,DEGREES,50,PERCENT)
-
-    #drop pin
-    #grabber_motor.spin_to_position(0,DEGREES,50,PERCENT)
-
-    #back up and turn to face the wall
-    #drivetrain.drive_for(REVERSE,9,INCHES,20,PERCENT)
-    #pickupsecondpin()
 
 
 def auton_funct():
