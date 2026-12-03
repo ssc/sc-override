@@ -817,7 +817,7 @@ def new_auton_funct():
     #realign and drive over goal
     a = distance_sensor.object_distance(MM)
     P_turn(relative_distance_angle(18.5),30)
-    drivetrain.drive_for(FORWARD,a+50,MM,20,PERCENT)
+    drivetrain.drive_for(FORWARD,a+43,MM,20,PERCENT)
 
     #drop pin
     lift_motors.spin_to_position(100,DEGREES,50,PERCENT)
@@ -825,31 +825,44 @@ def new_auton_funct():
 
     #reverse and turn to face next pin
     move_until_distance(150,'reverse',20,"GRABBER")
-    P_turn(relative_distance_angle(-20),30)
-    turn_until_distance(650,'right',2,"GRABBER")
+    P_turn(relative_distance_angle(-53),30)
+    #turn_until_distance(650,'right',20,"GRABBER")
+    #P_turn(relative_distance_angle(-20),30)
+
+    #fix alignment
+   # a = distance_sensor.object_distance(MM)
+   # P_turn(relative_distance_angle(-7),30)
+    #print(a)
+    drivetrain.drive_for(FORWARD,20,INCHES,50,PERCENT)
+    turn_until_distance(300,'left',10,"GRABBER")
 
     #drive forward and grab pin
+    lift_motors.spin_to_position(400,DEGREES,50,PERCENT)
     drive_grab()
-    grabber_motor.spin_for(FORWARD, 1,SECONDS,-50,PERCENT)
+    grabber_motor.spin_for(FORWARD, 1.5,SECONDS,-50,PERCENT)
     lift_motors.spin_to_position(800,DEGREES,50,PERCENT)
     drivetrain.drive_for(FORWARD,100,MM,20,PERCENT)
 
     #turn towards goal and drive into it
-    turn_until_distance(250,'right',10,"FRONT")
+    turn_until_distance(175,'right',10,"FRONT")
     a = distance_sensor.object_distance(MM)
-    P_turn(relative_distance_angle(27),30)
+    P_turn(relative_distance_angle(30),30)
     drivetrain.drive_for(FORWARD,a+70,MM,20,PERCENT)
 
     #drop and score pin
-    lift_motors.spin_to_position(150,DEGREES,50,PERCENT)
+    lift_motors.spin_to_position(450,DEGREES,50,PERCENT)
     grabber_motor.spin_for(REVERSE, 0.5,SECONDS,-50,PERCENT)
 
     #reverse and turn to face next pin
     move_until_distance(150,'reverse',20,"GRABBER")
-    P_turn(relative_distance_angle(-20),30)
-    turn_until_distance(650,'right',2,"GRABBER")
+    P_turn(relative_distance_angle(-53),30)
+    #turn_until_distance(650,'right',2,"GRABBER")
 
     #drive forward and grab pin
+
+    drivetrain.drive_for(FORWARD,20,INCHES,50,PERCENT)
+    lift_motors.spin_to_position(200,DEGREES,50,PERCENT)
+    turn_until_distance(300,'left',10,"GRABBER")
     drive_grab()
     grabber_motor.spin_for(FORWARD, 1,SECONDS,-50,PERCENT)
     lift_motors.spin_to_position(1300,DEGREES,50,PERCENT)
@@ -863,9 +876,14 @@ def new_auton_funct():
     drivetrain.drive_for(FORWARD,a+70,MM,20,PERCENT)
 
     #drop and score pin
-    lift_motors.spin_to_position(150,DEGREES,50,PERCENT)
+    lift_motors.spin_to_position(650,DEGREES,50,PERCENT)
     grabber_motor.spin_for(REVERSE, 0.5,SECONDS,-50,PERCENT)
-    
+
+    #drive back and turn to park
+    move_until_distance(150,'reverse',20,"GRABBER")
+    lift_motors.spin_to_position(50,DEGREES,50,PERCENT)
+    P_turn(relative_distance_angle(60),30)
+    drivetrain.drive_for(FORWARD, 60, INCHES, 60, PERCENT)
 
 
     
@@ -928,6 +946,7 @@ def auton_funct():
 
 
 def drive_task():
+    run_to_preset = False
     twiddler_button_released = True
     twiddler_running = False
     global color_value
@@ -1047,24 +1066,38 @@ def drive_task():
             fastest = drive_left
         else:
             fastest = drive_right
-        if grabber_distance_sensor.object_distance(MM) < 75 and grabber_dont_spin == False:
-            if grabber_closed == False:
-                grabber_motor.spin(FORWARD, -100,PERCENT)
-                sleep (10,MSEC)
-                if grabber_motor.torque() > 0.5:
-                    grabber_closed = True
-            else:
-                    grabber_motor.stop()
-                    grabber_closed = False
-                    grabber_dont_spin = True
+
+        #
+        #if grabber_distance_sensor.object_distance(MM) < 75 and grabber_dont_spin == False:
+        #    if grabber_closed == False:
+        #        grabber_motor.spin(FORWARD, -100,PERCENT)
+        #        sleep (10,MSEC)
+        #        if grabber_motor.torque() > 0.5:
+        #            grabber_closed = True
+        #    else:
+        #            grabber_motor.stop()
+        #            grabber_closed = False
+        #            grabber_dont_spin = True
 
             
-        if grabber_dont_spin == True:
-            if grabber_distance_sensor.object_distance(MM) > 75:
-                grabber_dont_spin = False
+        #if grabber_dont_spin == True:
+        #    if grabber_distance_sensor.object_distance(MM) > 75:
+        #        grabber_dont_spin = False
+
+        #if controller_1.buttonA.pressing():
+        #    color_value = twiddler_color_sensor.hue()
 
         if controller_1.buttonA.pressing():
-            color_value = twiddler_color_sensor.hue()
+            run_to_preset = True
+
+        if run_to_preset == True:
+            if lift_motors.position() < 410:
+                lift_motors.spin(FORWARD, 50, PERCENT)
+            elif lift_motors.position() > 425:
+                lift_motors.spin(REVERSE,50,PERCENT)
+            else:
+                lift_motors.stop()
+                run_to_preset = False
 
 
         if twiddler_running == True and (not twiddler_color_sensor.hue() < color_value + 6 and twiddler_color_sensor.hue() > color_value - 6):
@@ -1079,6 +1112,7 @@ def drive_task():
         #twiddler_mech.stop()
         #wait(500,MSEC)
         #twiddler_mech.stop()
+
 
         
         if controller_1.buttonB.pressing() and twiddler_button_released == True:
@@ -1145,10 +1179,10 @@ def temp_detect():
 
 #Thread(temp_detect)
 
-#comp = Competition(drive_task, new_auton_funct)
+comp = Competition(drive_task, new_auton_funct)
 print('reading')
 #twiddle(13)
-new_auton_funct()
+#new_auton_funct()
 #P_turn(relative_distance_angle(20),20)
 #P_turn(relative_distance_angle(-3),20)
 
