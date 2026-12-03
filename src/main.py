@@ -70,6 +70,7 @@ vex_brain_slot = 2 # 1 = left, 2 = right Auton
 brain.screen.print("Hello V5 - Movement/Intake Split Lucas here")
 
 twiddler_mech = Motor(Ports.PORT15, GearSetting.RATIO_18_1, True)
+left_twiddler_mech = Motor(Ports.PORT5, GearSetting.RATIO_18_1, True)
 grabber_motor = Motor(Ports.PORT17, GearSetting.RATIO_18_1, True)
 grabber_motor.set_stopping(BrakeType.BRAKE)
 grabber_motor.set_stopping(BrakeType.HOLD)
@@ -1087,25 +1088,31 @@ def drive_task():
         #if controller_1.buttonA.pressing():
         #    color_value = twiddler_color_sensor.hue()
 
+        if controller_1.buttonB.pressing():
+            preset = lift_motors.position(DEGREES)
+
         if controller_1.buttonA.pressing():
             run_to_preset = True
 
+    
+
         if run_to_preset == True:
-            if lift_motors.position() < 410:
+            if lift_motors.position() < preset - 4:
                 lift_motors.spin(FORWARD, 50, PERCENT)
-            elif lift_motors.position() > 425:
+            elif lift_motors.position() > preset + 4:
                 lift_motors.spin(REVERSE,50,PERCENT)
             else:
                 lift_motors.stop()
                 run_to_preset = False
 
 
-        if twiddler_running == True and (not twiddler_color_sensor.hue() < color_value + 6 and twiddler_color_sensor.hue() > color_value - 6):
-            twiddler_mech.spin(FORWARD, -100, PERCENT)
-            wait (150,MSEC)
-            twiddler_mech.stop()
-            wait(500,MSEC)
-            twiddler_mech.stop()
+
+        #if twiddler_running == True and (not twiddler_color_sensor.hue() < color_value + 6 and twiddler_color_sensor.hue() > color_value - 6):
+        #    twiddler_mech.spin(FORWARD, -100, PERCENT)
+        #    wait (150,MSEC)
+        #    twiddler_mech.stop()
+        #    wait(500,MSEC)
+        #    twiddler_mech.stop()
     
         #twiddler_mech.spin(FORWARD, -100, PERCENT)
         #wait (150,MSEC)
@@ -1115,14 +1122,14 @@ def drive_task():
 
 
         
-        if controller_1.buttonB.pressing() and twiddler_button_released == True:
-            if twiddler_running == False:
-                twiddler_running = True
-            else:
-                twiddler_running = False
-            twiddler_button_released = False
-        if not controller_1.buttonB.pressing():
-            twiddler_button_released = True
+        #if controller_1.buttonB.pressing() and twiddler_button_released == True:
+        #    if twiddler_running == False:
+        #        twiddler_running = True
+        #    else:
+        #        twiddler_running = False
+        #    twiddler_button_released = False
+        #if not controller_1.buttonB.pressing():
+       #     twiddler_button_released = True
 
         
 
